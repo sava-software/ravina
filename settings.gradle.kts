@@ -54,9 +54,19 @@ pluginManagement {
   }
 }
 
+buildscript {
+  if (providers.gradleProperty("dependencyAudit").isPresent) {
+    dependencies { classpath("com.autonomousapps:dependency-analysis-gradle-plugin:3.20.4") }
+  }
+}
+
 plugins {
-  id("software.sava.build") version "21.8.7"
-  id("software.sava.build.feature.jdk-provisioning") version "21.8.7"
+  id("software.sava.build") version "21.8.10"
+  id("software.sava.build.feature.jdk-provisioning") version "21.8.10"
+}
+
+if (providers.gradleProperty("dependencyAudit").isPresent) {
+  apply(plugin = "com.autonomousapps.build-health")
 }
 
 javaModules {

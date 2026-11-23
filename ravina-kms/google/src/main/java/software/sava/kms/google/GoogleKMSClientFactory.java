@@ -33,12 +33,12 @@ import java.util.function.BiPredicate;
 /// those excludes, so a consumer inherits them. They cost a client built here nothing: gax's
 /// channel provider attempts DirectPath only when a caller sets `attemptDirectPath` on it, which
 /// the default settings never do, so the client reaches the public endpoint over TLS with
-/// service-account or application-default credentials, before and after the exclusions. A
-/// deployment on Compute Engine that wants DirectPath builds its own client, with
-/// `setAttemptDirectPath(true)` on the channel provider and Compute Engine credentials, declares
-/// `io.grpc:grpc-xds`, `grpc-alts` and `grpc-googleapis` itself, with versions, since the catalog
-/// pins none (the convention then trims `grpc-xds` of the dev.cel jars and threeten-extra), and
-/// hands the client to a static `createService` overload here. `KmsClientClassPathTests` proves
+/// service-account or application-default credentials, before and after the exclusions. A caller
+/// supplying its own DirectPath channel declares matching versions of `io.grpc:grpc-googleapis`,
+/// `grpc-xds` and `grpc-alts` and passes the configured [KeyManagementServiceClient] to a static
+/// `createService` overload. Confirm DirectPath eligibility with Google for the selected
+/// [Cloud KMS endpoint](https://cloud.google.com/kms/docs/reference/service-apis-overview#service_endpoints).
+/// `KmsClientClassPathTests` proves
 /// the client links without the excluded jars, and `KmsLivePathTests`, run by
 /// `:ravina-kms-google:liveTest` and never by `check`, proves the TLS handshake and the token
 /// fetch still reach Google's servers. Neither runs on Compute Engine, so re-read the default at
