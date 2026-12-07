@@ -69,6 +69,9 @@ Modules:
   and how subscribe batching passes through the manager.
 - [`soak/README.md`](soak/README.md): how to run the soak harness, and what its
   runs measured.
+- [`docs/AGAVE.md`](docs/AGAVE.md): read before checking ravina against a new
+  Agave release. Its table, `docs/agave-claims.tsv`, lists each node behaviour
+  ravina relies on, the files that rest on it and where Agave's source decides it.
 
 ## Build & test
 
