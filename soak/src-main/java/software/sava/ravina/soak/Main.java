@@ -369,8 +369,7 @@ public final class Main {
   /// the client log can say why a run ended with work pending. The ledger holds more than the
   /// pending workers' signatures: a transaction that expired and was rebuilt left its first
   /// incarnation here too (the workload joins only the signature its result carries), so the
-  /// header gives both counts, and an expired incarnation reads as timed out on the websocket,
-  /// never notified, and never seen by the validator.
+  /// header gives both counts.
   private static void diagnoseUnjoined(final SolanaRpcClient direct,
                                        final SignatureLedger ledger,
                                        final long pendingWorkers) {
@@ -405,7 +404,7 @@ public final class Main {
           timeline.millisFromSend(timeline.notifiedAtNanos),
           timeline.millisFromSend(timeline.unsubscribedAtNanos),
           (System.nanoTime() - timeline.createdAtNanos) / 1_000_000L,
-          status == null ? "lookup failed" : status.nil() ? "never seen by the validator (history searched)"
+          status == null ? "lookup failed" : status.nil() ? "no status (history searched)"
               : status.confirmationStatus() + " slot=" + status.slot() + " error=" + status.error()
       ));
     }
@@ -422,7 +421,7 @@ public final class Main {
       }
       Thread.sleep(250);
     }
-    throw new IllegalStateException("airdrop not finalized within 30 s: " + signature);
+    throw new IllegalStateException("airdrop not finalized: " + signature);
   }
 
   /// SOAK_RPC as the run uses it. An endpoint the JDK client refuses is refused here first: the
