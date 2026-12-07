@@ -8,7 +8,8 @@ last one, not a fresh read of ravina. sava's `AGAVE_SYNC.md` covers what sava mi
 
 Last pass: 2026-12-07 at `v4.5.0-rc.1` (`a114a93bab`), which the public RPC endpoints of
 mainnet-beta, testnet and devnet reported that day. Master was read at `5426d0eec8` for
-what is coming; a note that names master decides nothing until a tag carries it.
+what is coming; a note that names master decides nothing until a tag carries it. The pass
+read ravina at `ecf1ff4`.
 
 ## Columns
 
@@ -39,15 +40,33 @@ what is coming; a note that names master decides nothing until a tag carries it.
      | xargs git -C <agave> diff --stat <last tag>..<new tag> --
    ```
 
-   Verify again, at the new tag, every row that names a file the diff lists.
+   Verify again, at the new tag, every row that names a file the diff lists. A row can also
+   rest on a crate Agave pins (`agave-sdk@`, `solana-sdk@`), which that diff never sees. This
+   prints the rows that cite a crate whose pin moved; verify those again and move their
+   pointers to the new version:
+
+   ```sh
+   git -C <agave> diff -U1 <last tag>..<new tag> -- Cargo.lock \
+     | sed -n 's/^[ +-]name = "\(.*\)"/\1/p' | sed 's/^solana-//' | sort -u \
+     | awk -F'\t' 'FILENAME=="-" {c["@" $1 "@"]; next}
+         {for (k in c) if (index($7, k)) {print $2; break}}' - docs/agave-claims.tsv
+   ```
+
+   For a `simd@` pointer, diff its proposal from the cited revision to the checkout's head.
 2. Read the rest of the diff for behaviour no row covers: `rpc/`,
    `send-transaction-service/`, `tpu-client-next/`, `core/src/sigverify*`, `votor/`,
    `feature-set/src/lib.rs` and `CHANGELOG.md`. A change that a sender, a status reader
    or a subscriber can observe gets a row.
-3. Add rows for what ravina has come to rely on since:
-   `git log -1 --format=%h -- docs/agave-claims.tsv` is the last pass, and
-   `git diff --stat <that commit>.. -- docs soak HARDENING.md ravina-core ravina-solana`
-   is what to read.
+3. Add rows for what ravina has come to rely on since the commit "Last pass" names. A later
+   edit to the table is not a pass and does not move that commit. This lists what to read:
+
+   ```sh
+   git diff --stat <that commit>.. -- docs soak HARDENING.md AGENTS.md ravina-core \
+     ravina-solana ravina-kms gradle/sava.properties
+   ```
+
+   If `gradle/sava.properties` moved, compare the catalog's sava-core and sava-rpc versions
+   with the `sava@` pointers.
 4. Ask the clusters what source cannot say: `getVersion`, and for a feature gate a row
    depends on, `getAccountInfo` on its id from `feature-set/src/lib.rs`. No account
    means the gate is not scheduled.
