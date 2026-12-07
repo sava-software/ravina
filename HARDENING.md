@@ -10,7 +10,7 @@ pointed at:
 | The process contract, record formats, and the incidents behind the rules | sava-build's `HARDENING.md` and `HARDENING_CASEBOOK.md`, at the pinned plugin version, or the explicitly identified source revision during local candidate adoption |
 | Installed tasks and `-P` flags | `./gradlew :<project>:hardeningHelp` |
 | Operator rules: new mutants, baselines, timeouts, fuzz findings | the generated template in `AGENTS.md` |
-| Suites and targets, certification, fuzz-campaign policy, committed provenance | `AGENTS.md`, "Local ownership and measurements" |
+| Certification, fuzz-campaign policy, committed provenance, the harness facts the suites rely on | "Local ownership and measurements", below |
 | Suite registrations, mutator sets and the reason for each | each module's `build.gradle.kts` `hardening {}` block |
 | Accepted rows' arguments, the family-label legend, audited timeout members, per-suite trial numbers | each module's `config/pitest/README.md` |
 
@@ -35,6 +35,102 @@ outside those READMEs. Preserve measurements the build cannot reconstruct
 (such as mutator trials and fixture bounds), together with their provenance.
 The scaffold's per-suite layout is illustrative; existing tables and shared
 explanations need no formatting migration.
+
+## Local ownership and measurements
+
+- **Certification is local.** CI deliberately runs only `check`; the release
+  checklist runs root `:hardeningCertifyAll`, and beside it root
+  `verificationKeyStatus`, which asks the key servers whether a key the policy
+  trusts has been revoked or has expired (sava-build's README, "Key status").
+  `:hardeningCertifyAll` writes
+  `.pitest-history/pitest-certification-all.tsv`, a Gradle-root inventory of
+  every hardening project and suite that hashes each child receipt. This
+  removes manual repository-wide receipt enumeration, but it is a receipt
+  inventory, not proof of a simultaneous source snapshot.
+- **Acceptance reasons live in `config/pitest/README.md`** per module, and the
+  family-label legend is that file's bold headings. A label with no literal
+  `# <label>` mention in the README draws a warning: treat it as a triage bug,
+  not noise — chasing one here exposed two swapped label pairs in `calls`.
+  "Literal" is exact: the match is the single string `# <label>`, so a reflow
+  that leaves the `#` at the end of one line and the label on the next reads
+  as undocumented (it happened here on 2026-09-24). Rewrap with every
+  backtick span kept whole, then check that each label still resolves.
+- **`NO_COVERAGE` accepts here are the ordinary kind**: say why the line is
+  unreached, and never that the mutant is equivalent. The one family left,
+  `needs-live-kms`, is unreached because `KeyManagementServiceClient.create()`
+  throws `UncheckedIOException` upstream of the accepted line when no
+  credentials are configured. A second family, `ws-timeout-fallback`, was
+  retired on 2026-09-24. It claimed an `.exceptionally(...)` handler behind
+  `CompletableFuture.orTimeout` never runs in-harness because the timeout is
+  real time, but a zero timeout fires within milliseconds on the JVM's delayed
+  executor, and a wait bounded below PIT's watchdog kills the dropped stages.
+- **The quiet-member counter is machine-local.** The plugin tracks, under the
+  git-ignored `.pitest-history/`, how many consecutive runs an audited timeout
+  member has not timed out, and nominates a long-quiet one for retirement.
+  A nomination is a prompt to re-measure, never a licence to delete on sight:
+  two members here are documented as expected-quiet because their usual
+  detection mode is not the timeout. Because the counter is machine-local,
+  it is evidence you can see and a reviewer on another machine cannot.
+- **Every audited timeout member here is `cause:liveness`** — a mutated path
+  with no completion guarantee of its own — and each carries its argument in
+  the owning module's `config/pitest/README.md`, naming the class *and* the
+  method. A mutant that merely times out *sometimes*, because a slower covering
+  test loses a race, is not a cause: it is harness debt. All six such rows were
+  retired on 2026-08-05 by making every covering path fail deterministically
+  (bounded test clocks, a bounded park helper, a standing-by notification) or
+  by refactoring the mutation site away; the arguments are recorded per member.
+  The `# line` values on membership rows are diagnostic context only — moving
+  or reflowing source does not require touching them.
+- **Toolchain provenance is committed.** Each suite with a record carries a
+  `<suite>-pitest-version` stamp *and* a `<suite>-pitest-toolchain.tsv`
+  sidecar beside its baseline; committing one half without the
+  other is torn provenance and fails closed. `fees` is the deliberate
+  exception: it is fully killed, keeps no baseline, and therefore correctly
+  carries neither file. The ArcMutate OSSS certificate belongs at the
+  repository root as `arcmutate-licence.txt` and is committed with the record
+  it certifies (the private subscription download URL is not). Never
+  hand-edit any of those files — the plugin's named tasks are the only
+  supported writer.
+- **The licensed engine is measurably smaller than open PIT** (measured
+  2026-08-04, PIT 1.25.9): 2354 mutants with `com.arcmutate:base` on the tool
+  classpath against 2550 without it, −196 (7.7%). 194 of those are
+  `RemoveConditionalMutator_*` siblings ArcMutate subsumes (`ORDER_IF` −96,
+  `EQUAL_IF` −67, `ORDER_ELSE` −31; `EQUAL_ELSE` untouched), and the other two
+  are `NullReturnValsMutator` — one in core's `config`, one in solana's
+  `catchAll`. At that measurement ten already-argued accepted rows and two
+  audited timeout members named mutants the licensed engine does not
+  generate; the rows were initially kept and the two members retired. The
+  dormant acceptances were later pruned after repeated history-free evidence;
+  each module's README records their disposition. A population comparison is only
+  meaningful between runs that agree on the certificate. The records moved to
+  PIT 1.30.0 and `com.arcmutate:base` 1.7.2 by rebase on 2026-09-24, and to PIT
+  1.30.2 and base 1.7.3 by rebase on 2026-11-10. Neither rebase re-measured the
+  certificate-absent side.
+- **Harness facts this repo relies on**: no `@Execution`/`@TestInstance`
+  annotations and no abstract test bases exist here, so that cause of a
+  wandering count is currently absent — if one is introduced, whether the
+  annotation reaches subclasses is JUnit-version-dependent, so `javap` the
+  resolved jar before restructuring; real services are declared in both
+  `module-info` and main-resources `META-INF/services`, and there is no
+  test-only service registration — the one lookup a test drives is the
+  production `ServiceLoader.load(SigningServiceFactory.class)` in
+  `SigningServiceConfig`, satisfied by the main-resources provider;
+  the `Proxy`-backed fakes throw on unscripted methods rather
+  than defaulting, and scripted values carry distinguishable magnitudes
+  (`blockHeight = 1_000_000`, never 0); and both copy-on-write routing
+  ternaries already pin their empty direction immutable
+  (`fullyExpiredSnapshotIsAnImmutableEmptyMap`, the `WebHookConfigTests`
+  empty-parse `assertSame`).
+- **Fuzz campaigns run locally**: one Gradle invocation of `fuzzAll` with a
+  deliberate `-PmaxFuzzTime=<seconds>` **and** `-PmaxParallelFuzzTargets=<n>`.
+  The latter is a shared build-wide concurrency cap across every registered
+  target; module-level “started N” summaries are additive and do not show
+  simultaneous concurrency. Both values and every per-target execution count
+  land in the participating projects' durable `.pitest-history/local-fuzz.tsv`
+  receipts. Never launch competing Gradle processes; the plugin's ownership
+  lock refuses them. Ravina's scheduled GitHub fuzz workflow was retired on
+  2026-08-04; `fuzz.yml` keeps only `workflow_dispatch`, and scheduled runs
+  are not release evidence.
 
 ## Targeting: wildcard with exclusions
 
@@ -88,7 +184,7 @@ under `META-INF/` and the test copy was deleted.
 
 The harness contract is ravina's. Corpora, replay, minimisation and campaigns
 belong to the plugin and the shared doc's "Fuzzing" section; campaign policy is
-in `AGENTS.md`.
+under "Local ownership and measurements".
 
 - A harness is a `final` `*Fuzz` class in the ordinary test sources that
   exposes only `public static void fuzzerTestOneInput(byte[] data)`. It has
@@ -872,8 +968,8 @@ confirmation.**
 - **The population depends on the toolchain, and the certificate is part of
   it.** The committed `arcmutate-licence.txt` puts `com.arcmutate:base` on
   PIT's tool classpath and shrinks the population. The 2026-08-04 measurement
-  is in `AGENTS.md`, "The licensed engine is measurably smaller than open
-  PIT", and each README's provenance section has its per-suite split. Three
+  is under "Local ownership and measurements", "The licensed engine is measurably
+  smaller than open PIT", and each README's provenance section has its per-suite split. Three
   consequences follow:
   - Populations compare only between runs that agree on the certificate.
   - Accepted rows naming subsumed mutants can retire through guarded Prune

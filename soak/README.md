@@ -711,7 +711,7 @@ bank's ancestors: at the v4.2.2 tag, and unchanged at v4.4.0 and v4.5.0-beta.0, 
 clusters ran on 2026-11-11, it returns any status whose slot is at or below the bank's own,
 whatever its name suggests. A signature that landed before its subscription registered is found on
 the next update. The proposed status check after subscribing was therefore not adopted, and
-`../AGENTS.md` carries the rule.
+`../docs/TRANSACTIONS.md` carries the rule.
 
 ## First runs
 
@@ -1235,8 +1235,8 @@ every rebuilt transaction landed.
   is the same policy's cost: a lost transaction charges 5 weight a second at the defaults for the
   resends actually sent, landed or not, and keeps asking on later passes for the ones refused
   (since 2026-10-30 one ask a pass once declined, where this run asked for each), and a bucket
-  sized for the live traffic alone rations the resends of a burst of losses, as the AGENTS.md rule
-  on charged sends and declining resends says.
+  sized for the live traffic alone rations the resends of a burst of losses, as the rule on charged
+  sends and declining resends in `../docs/TRANSACTIONS.md` says.
 - The rationing's other side: 1,506 courteous sleeps in `CourteousBalancedCall.call`, 208.6 s in
   total, p50 182 ms, max 490 ms, the live transactions' block-hash reads and the monitor's own
   polls waiting out the bucket (`CourteousBalancedCall::call` averaged 42.0 ms over 4,973 calls,
@@ -1280,8 +1280,8 @@ where a send peer has capacity for them, and its rebuild comes 37 s after its pu
 retune's costs are status polling at the shorter floor (597 passes in the control against the 3 s
 floor's 200, each a status read for the batch) and resend demand against the send peers' capacity,
 5 weight a second per lost transaction for the resends actually sent, landed or not, and an ask on
-every pass for the ones refused, which the blackhole run measured and the AGENTS.md rule on charged
-sends now states.
+every pass for the ones refused, which the blackhole run measured and the rule on charged sends in
+`../docs/TRANSACTIONS.md` now states.
 
 ### The 60-second shakeout, 2026-09-26
 
