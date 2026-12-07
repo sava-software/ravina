@@ -68,6 +68,20 @@ public final class SoakEvents {
 
     @Label("Retries")
     public int retries;
+
+    /// The transactions the call signed and sent, each one past the first a rebuild after an
+    /// expiry; -1 when the call ended without naming them.
+    @Label("Attempts")
+    public int attempts;
+
+    /// Each attempt's signature, in order and comma-separated. A fault names the signature it
+    /// swallowed, so this ties a superseded attempt to its call.
+    @Label("Attempt Signatures")
+    public String attemptSignatures;
+
+    /// The sends recorded for each attempt, in the same order and comma-separated.
+    @Label("Attempt Sends")
+    public String attemptSends;
   }
 
   /// One step in a signature subscription's life, seen from the wrapping websocket.

@@ -4,7 +4,9 @@ import software.sava.core.accounts.PublicKey;
 import software.sava.core.accounts.SolanaAccounts;
 import software.sava.idl.clients.spl.memo.MemoProgram;
 import software.sava.services.solana.transactions.InstructionService;
+import software.sava.services.solana.transactions.PublicationException;
 import software.sava.services.solana.transactions.TransactionResult;
+import software.sava.services.solana.transactions.TxAttempt;
 
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
@@ -14,6 +16,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.stream.Collectors;
 
 import static java.lang.System.Logger.Level.INFO;
 import static java.lang.System.Logger.Level.WARNING;
@@ -106,6 +109,14 @@ final class Workload {
     }
   }
 
+  private static void attempts(final SoakEvents.Transaction event, final List<TxAttempt> attempts) {
+    event.attempts = attempts.size();
+    event.attemptSignatures = attempts.stream().map(TxAttempt::sig).collect(Collectors.joining(","));
+    event.attemptSends = attempts.stream()
+        .map(attempt -> Integer.toString(attempt.sends().attempted()))
+        .collect(Collectors.joining(","));
+  }
+
   private void transaction(final long seq) {
     final var event = new SoakEvents.Transaction();
     event.sequence = seq;
@@ -135,8 +146,15 @@ final class Workload {
       event.outcome = outcome(result);
       event.error = result.error() == null ? null : result.error().toString();
       event.signature = result.sig();
+      attempts(event, result.attempts());
     } catch (final Throwable thrown) {
       event.error = thrown.toString();
+      if (thrown instanceof PublicationException publication) {
+        attempts(event, publication.attempts());
+      } else {
+        // An interrupt, or a failure rethrown bare, can follow a send and names no attempt.
+        event.attempts = -1;
+      }
       if (interrupted(thrown)) {
         // The run's own shutdown, not the pipeline: counted apart from a throw.
         event.outcome = "INTERRUPTED";
