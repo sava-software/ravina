@@ -844,8 +844,6 @@ final class TxCommitmentMonitorServiceTests {
     assertFalse(message.contains("not-a-real-secret"), message);
   }
 
-  /// The cluster looked at the transaction and refused it: a result, and
-  /// nothing to send again.
   @Test
   void aPreflightRejectionIsNeverSentAgain() throws InterruptedException {
     final var service = service();
@@ -1069,7 +1067,7 @@ final class TxCommitmentMonitorServiceTests {
 
     assertNotNull(result);
     assertInstanceOf(TransactionError.BlockhashNotFound.class, result.error());
-    assertTrue(webSocket.subscriptions.isEmpty(), "a transaction the cluster rejected must not be awaited");
+    assertTrue(webSocket.subscriptions.isEmpty());
   }
 
   @Test

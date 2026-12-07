@@ -37,9 +37,7 @@ lands, and a simulation of it is a JSON-RPC invalid-params error that the
 courteous simulation call would keep retrying, marking each peer failed. A
 `beforeSend` hook finds a heap slot only when the configuration requested
 one, so it can retune a heap size but not add one, and one that raises it
-must raise the compute unit limit too: each 32KiB page of heap, or part of
-one, past the first costs 8 compute units at every program invocation, which
-the simulation paid only at the requested size. v1 ignores ComputeBudget
+must raise the compute unit limit too. v1 ignores ComputeBudget
 instructions for configuration, so `simulateAndEstimate` still refuses them
 rather than let a `RequestHeapFrame` silently do nothing; a heap size goes
 through `TxConfig` instead. The v1 limits bind independently (65 accounts fit

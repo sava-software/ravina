@@ -225,8 +225,7 @@ final class TxCommitmentMonitorService extends BaseTxMonitorService implements T
     }
   }
 
-  /// A preflight rejection is a result, not a failure to retry: the cluster looked at the
-  /// transaction and refused it.
+  /// A preflight rejection is a result, not a failure to retry.
   private static TxResult preflightResult(final Throwable failure) {
     if (failure instanceof JsonRpcException rpcException
         && rpcException.customError() instanceof RpcCustomError.SendTransactionPreflightFailure(

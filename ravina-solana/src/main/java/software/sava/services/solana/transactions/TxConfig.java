@@ -4,9 +4,7 @@ package software.sava.services.solana.transactions;
 /// transaction ravina simulates and to every transaction it builds from that simulation: the
 /// fee-bearing transaction, every rebuild of the call, and every batch of a batch call. A program
 /// that needs a larger heap is therefore simulated with it, so the simulation measures what is
-/// sent, including the 8 compute units the runtime charges at every program invocation for each
-/// 32KiB page of heap, or part of one, past the first, and the simulated transaction's size still
-/// bounds the one sent.
+/// sent, and the simulated transaction's size still bounds the one sent.
 ///
 /// It holds what only the caller can decide, the heap size for now. The other v1 ConfigValues
 /// are not here because ravina derives them for each attempt: the compute unit limit from the
@@ -29,9 +27,9 @@ package software.sava.services.solana.transactions;
 /// A request of exactly 32KiB gives the default heap, but not the same transaction: it sets the
 /// heap bit and adds the 4-byte ConfigValue, which a `beforeSend` hook can then retune with
 /// `Transaction.setHeapSize`. A hook that raises the heap size must also raise the compute unit
-/// limit, with `setComputeUnitLimit`: the limit sent is derived from a simulation that paid the
-/// per-page charge above only at the requested size. A transaction built with 0 has no heap slot,
-/// and `setHeapSize` on it throws `IllegalStateException`.
+/// limit, with `setComputeUnitLimit`: the limit sent is derived from a simulation at the
+/// requested size. A transaction built with 0 has no heap slot, and `setHeapSize` on it throws
+/// `IllegalStateException`.
 ///
 /// @param heapSize the requested heap frame in bytes, or 0 for the runtime default
 public record TxConfig(int heapSize) {

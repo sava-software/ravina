@@ -195,8 +195,6 @@ final class TxMonitorServiceTests {
     assertFreshLedger(service.ledger);
   }
 
-  /// A send the cluster rejected is answered at once, with no await for a transaction that
-  /// cannot land.
   @Test
   void theCombinedFormReturnsARejectionWithoutAwaiting() throws InterruptedException {
     final var service = new RecordingMonitorService();

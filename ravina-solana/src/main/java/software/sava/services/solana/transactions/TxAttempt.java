@@ -20,8 +20,8 @@ public record TxAttempt(String sig, long lastValidBlockHeight, Status status, Se
 
   /// What a transaction's status came to by the time the call ended.
   public enum Status {
-    /// The outcome is known and final: the transaction landed, with or without an error, or the
-    /// cluster refused it in preflight.
+    /// The outcome is known and final: the transaction landed, with or without an error, or a
+    /// send was answered with a preflight rejection.
     SETTLED,
     /// Verified: the block hash expired and a history-searching status read behind the
     /// expiration monitor's settle buffer still found nothing, so it cannot land, barring the

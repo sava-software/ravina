@@ -268,10 +268,8 @@ public interface InstructionService {
   /// hook can retune a requested heap size but cannot add one, and a hook
   /// that rebuilds the transaction must carry the heap size itself. The
   /// compute unit limit is the units the simulation consumed at the requested
-  /// heap size, scaled by `cuBudgetMultiplier`, and the runtime charges 8
-  /// compute units at every program invocation for each 32KiB page of heap,
-  /// or part of one, past the first, so a hook that raises the heap size must
-  /// raise the limit with `setComputeUnitLimit` as well. Hook and signing
+  /// heap size, scaled by `cuBudgetMultiplier`, so a hook that raises the heap
+  /// size must raise the limit with `setComputeUnitLimit` as well. Hook and signing
   /// failures propagate to the caller, as does an `IllegalArgumentException`
   /// for an instruction that invokes the ComputeBudget program (request a
   /// heap size through `txConfig` instead) or a negative
