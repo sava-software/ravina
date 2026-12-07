@@ -22,6 +22,7 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -201,6 +202,81 @@ public final class Report {
   record FaultRow(long at, String proxy, String kind, String method) {
   }
 
+  record CallRow(String[] signatures, long[] sends, long processNanos) {
+  }
+
+  enum Swallowed {
+    EVERY("every send swallowed"),
+    SOME("some sends swallowed"),
+    NONE("no send swallowed");
+
+    final String label;
+
+    Swallowed(final String label) {
+      this.label = label;
+    }
+
+    static Swallowed of(final long sends, final long gone) {
+      return gone == 0 ? NONE : gone >= sends ? EVERY : SOME;
+    }
+  }
+
+  /// Calls and attempts by how many of their sends a blackhole proxy swallowed, each array
+  /// indexed by [Swallowed]. A ledger counts a failed send too, and two swallowing proxies share
+  /// one count, so sends less swallowed is the sends the other peer got only with one such proxy
+  /// and no failed send.
+  static final class SwallowedSplit {
+
+    final long[] calls = new long[3];
+    final long[] firstAttempts = new long[3];
+    final long[] rebuiltAttempts = new long[3];
+    final Samples[] durations = {new Samples(), new Samples(), new Samples()};
+    long sent;
+    long tied;
+    /// Attempts with more sends swallowed than their ledger recorded: a resend leaves before
+    /// the ledger records it.
+    long overSwallowed;
+  }
+
+  static SwallowedSplit swallowedSplit(final Map<String, Long> swallowed, final List<CallRow> calls) {
+    final var split = new SwallowedSplit();
+    for (final var call : calls) {
+      // A rebuild that comes out byte-identical repeats its signature, and the proxy's count is
+      // per signature: such attempts are one here.
+      final var sendsBySignature = new LinkedHashMap<String, Long>();
+      for (int i = 0; i < call.signatures.length; ++i) {
+        sendsBySignature.merge(call.signatures[i], call.sends[i], Long::sum);
+      }
+      long callSends = 0;
+      long callSwallowed = 0;
+      long callCapped = 0;
+      boolean first = true;
+      for (final var attempt : sendsBySignature.entrySet()) {
+        final long sends = attempt.getValue();
+        final long gone = swallowed.getOrDefault(attempt.getKey(), 0L);
+        if (gone > sends) {
+          ++split.overSwallowed;
+        }
+        if (sends > 0 || gone > 0) {
+          ++(first ? split.firstAttempts : split.rebuiltAttempts)[Swallowed.of(sends, gone).ordinal()];
+        }
+        first = false;
+        callSends += sends;
+        callSwallowed += gone;
+        // capped, or one attempt's excess would hide a later attempt that got through
+        callCapped += Math.min(gone, sends);
+      }
+      if (callSends > 0 || callSwallowed > 0) {
+        final int category = Swallowed.of(callSends, callSends == 0 ? callSwallowed : callCapped).ordinal();
+        ++split.calls[category];
+        split.durations[category].add(call.processNanos);
+      }
+      split.sent += callSends;
+      split.tied += callSwallowed;
+    }
+    return split;
+  }
+
   /// One `ravina.soak.FaultWindow`, from its start to its end in epoch nanos.
   record WindowRow(long start, long end, String proxy, String kind) {
   }
@@ -343,6 +419,9 @@ public final class Report {
   // 10-11. Faults, and the split by fault window
   private final List<WindowRow> faultWindows = new ArrayList<>();
   private final List<FaultRow> faults = new ArrayList<>();
+  private final Map<String, Long> swallowed = new HashMap<>();
+  private final List<CallRow> calls = new ArrayList<>();
+  private final Map<Long, Long> attempts = new TreeMap<>();
   private final List<TransactionRow> transactionRows = new ArrayList<>();
   private final List<NotOkRow> notOkRows = new ArrayList<>();
 
@@ -467,6 +546,15 @@ public final class Report {
     processInstructions.add(process);
     if (event.hasField("retries")) {
       count(retries, lng(event, "retries", 0));
+    }
+    if (event.hasField("attempts")) {
+      final long attempted = lng(event, "attempts", 0);
+      count(attempts, attempted);
+      final var signatures = commaSeparated(str(event, "attemptSignatures"));
+      final var sends = commaSeparated(str(event, "attemptSends"));
+      if (attempted >= 0 && signatures.length == sends.length) {
+        calls.add(new CallRow(signatures, Arrays.stream(sends).mapToLong(Long::parseLong).toArray(), process));
+      }
     }
     transactionRows.add(new TransactionRow(
         epochNanos(event.getStartTime()), epochNanos(event.getEndTime()), outcome, route,
@@ -637,8 +725,17 @@ public final class Report {
   }
 
   private void fault(final RecordedEvent event) {
+    final var kind = orUnknown(str(event, "kind"));
     faults.add(new FaultRow(epochNanos(event.getStartTime()), orUnknown(str(event, "proxy")),
-        orUnknown(str(event, "kind")), orUnknown(str(event, "method"))));
+        kind, orUnknown(str(event, "method"))));
+    final var signature = str(event, "detail");
+    if (kind.equals("BLACKHOLE") && signature != null) {
+      count(swallowed, signature);
+    }
+  }
+
+  private static String[] commaSeparated(final String joined) {
+    return joined == null || joined.isEmpty() ? new String[0] : joined.split(",");
   }
 
   private void methodTiming(final RecordedEvent event) {
@@ -911,6 +1008,14 @@ public final class Report {
     } else {
       para("Retries (sends beyond the first, per transaction):");
       table("rrr", new String[]{"retries", "transactions", "share"}, retryRows);
+    }
+    if (!attempts.isEmpty()) {
+      final var attemptRows = new ArrayList<String[]>();
+      attempts.forEach((n, events) -> attemptRows.add(row(n < 0 ? "unknown" : Long.toString(n), count(events),
+          share(events, transactions))));
+      para("Attempts (transactions signed and sent, per call; each one past the first is a rebuild after an expiry,"
+          + " and unknown is a call that ended in something other than a result or a `PublicationException`):");
+      table("rrr", new String[]{"attempts", "calls", "share"}, attemptRows);
     }
   }
 
@@ -1212,7 +1317,36 @@ public final class Report {
           + " mid-window), and a window's event begins a moment after the schedule the proxy tests, so a fault in"
           + " the first instant of a window can precede it. More than a few, or any away from the run's end, is"
           + " something else."));
+      writeSwallowed();
     }
+  }
+
+  private void writeSwallowed() {
+    if (swallowed.isEmpty() || calls.isEmpty()) {
+      return;
+    }
+    final var split = swallowedSplit(swallowed, calls);
+    final long total = swallowed.values().stream().mapToLong(Long::longValue).sum();
+    final long unknown = attempts.getOrDefault(-1L, 0L);
+    para("Swallowed sends by call: a blackhole fault's `detail` is the signature it swallowed, and a Transaction's"
+        + " `attemptSignatures` and `attemptSends` are each attempt's signature and the sends its ledger recorded."
+        + " The calls recorded " + count(split.sent) + " sends; " + count(total) + " were swallowed, "
+        + count(split.tied) + " of them of a signature a call names" + (split.tied == total ? "." : ": **not equal**.")
+        + (unknown == 0 ? "" : " " + count(unknown) + " call(s) named no attempts.")
+        + (split.overSwallowed == 0 ? "" : " " + count(split.overSwallowed)
+        + " attempt(s) had more sends swallowed than recorded."));
+    final var callRows = new ArrayList<String[]>();
+    final var attemptRows = new ArrayList<String[]>();
+    final long sending = Arrays.stream(split.calls).sum();
+    for (final var category : Swallowed.values()) {
+      final int i = category.ordinal();
+      final long[] sorted = split.durations[i].sorted();
+      callRows.add(row(category.label, count(split.calls[i]), share(split.calls[i], sending),
+          ms(percentile(sorted, 0.5)), ms(sorted.length == 0 ? -1 : sorted[sorted.length - 1])));
+      attemptRows.add(row(category.label, count(split.firstAttempts[i]), count(split.rebuiltAttempts[i])));
+    }
+    table("lrrrr", new String[]{"calls that sent, with", "calls", "share", "whole call p50 ms", "max ms"}, callRows);
+    table("lrr", new String[]{"attempts that sent, with", "first attempts", "rebuilt attempts"}, attemptRows);
   }
 
   private void writeFaultSplit() {
