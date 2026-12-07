@@ -42,14 +42,10 @@ class TxExpirationMonitorService extends BaseTxMonitorService {
   /// end that does not pass a node's context slot through, which nobody has
   /// surveyed) this buffer is the only margin, and it is kept for those. The
   /// margin is denominated in blocks while the lag it covers is wall-clock, so
-  /// SIMD-0525 halved it: without the check a nil is wrong only when the
-  /// backend answering the status read has not finalized through the last block
-  /// that could hold the transaction, the one after the hash's last valid
-  /// height, while the one answering the height is at least 32 blocks past that
-  /// height, a lag of at least 32 blocks between the two: about 6.9 s at the
-  /// 215 ms a slot measured on mainnet-beta on 2026-11-11, and 12.8 s at the
-  /// 400 ms slots before it. Raising the depth is a decision for measured lag
-  /// between a provider's backends; nothing here derives it from a slot time.
+  /// SIMD-0525 halved it: about 6.9 s at the 215 ms a slot measured on
+  /// mainnet-beta on 2026-11-11, and 12.8 s at the 400 ms slots before it.
+  /// Raising the depth is a decision for measured lag between a provider's
+  /// backends; nothing here derives it from a slot time.
   ///
   /// If the finalized height stalls, pending futures wait rather than settle: a
   /// block that is not final can still be dropped, so the transaction's fate is

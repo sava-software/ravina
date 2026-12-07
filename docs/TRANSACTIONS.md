@@ -205,16 +205,11 @@ samples and is read from source at `v4.5.0-beta.0`.
 **A signature subscription registered after the transaction confirmed is still notified,
 on the next commitment pass.** Do not add a `getSignatureStatuses` check after
 `signatureSubscribe` in `TxCommitmentMonitorService` to "close the race": there is none worth
-an RPC per transaction. Agave runs every live signature subscription through
-`Bank::get_signature_status_processed_since_parent` on each commitment update
-(`rpc/src/rpc_subscriptions.rs`, `notify_watchers`), and that reads the status cache across
-the bank's ancestors, so a signature that landed before the subscription registered is found
-on the next update; the lookup is the same at `v4.4.0` and `v4.5.0-beta.0`. Measured on a
-local Agave 4.2.2 test validator on 2026-09-26, running
+an RPC per transaction. Measured on a local Agave 4.2.2 test validator on 2026-09-26, running
 TowerBFT (started without `--alpenglow`): six subscriptions made only after
 `getSignatureStatuses` already reported `confirmed` were each notified about one slot later,
 no slower than subscriptions made right after the send (`soak/README.md` has the table). The
-status-cache lookup is the same under Alpenglow, but the channel depends on the level: a
+channel depends on the level: a
 `finalized` subscription, which is what ravina subscribes at above `PROCESSED`, is re-checked
 on every commitment-service pass (`notify_subscribers`, sent after `Notarize` and
 `Rooted` updates alike) against the bank at `highest_super_majority_root`, which only a
