@@ -19,7 +19,7 @@ final class SlotPerformanceStatsTests {
     assertNull(SlotPerformanceStats.calculateStats(List.of(
         sample(10_000, 0, 60),      // no slots
         sample(10_000, 100, 0),     // no sample period
-        sample(50, 100, 60)         // opening epoch: numSlots >= slot
+        sample(50, 100, 60)         // numSlots >= slot
     ), 400, 1_000));
   }
 
@@ -173,8 +173,7 @@ final class SlotPerformanceStatsTests {
   }
 
   @Test
-  void epochOpeningBoundarySampleIsExcluded() {
-    // numSlots == slot marks the opening sample of an epoch and must be ignored.
+  void aSampleWhoseNumSlotsReachesItsSlotIsExcluded() {
     assertNull(SlotPerformanceStats.calculateStats(List.of(sample(100, 100, 60)), 400, 1_000));
   }
 

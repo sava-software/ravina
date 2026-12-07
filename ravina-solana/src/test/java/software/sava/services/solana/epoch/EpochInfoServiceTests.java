@@ -534,17 +534,14 @@ final class EpochInfoServiceTests {
 
   @Test
   void everySampleBeingFilteredOutDoesNotKillTheLoop() {
-    // calculateStats returns null when no sample survives its filter. The
-    // filter deliberately skips opening-epoch slots (numSlots >= slot), so a
-    // response consisting only of those is ordinary at an epoch boundary --
-    // exactly when the service is most needed. The loop used to dereference
-    // that null and die with an NPE.
+    // calculateStats returns null when no sample survives its filter. The loop
+    // used to dereference that null and die with an NPE.
     final var fake = new FakeRpcClient(
         epochInfo(100, 150, 1_000_000),
         CLOSED_CLIENT
     );
-    // PerfSample(slot, numSlots, ...): numSlots >= slot is exactly the
-    // opening-epoch shape the filter drops.
+    // PerfSample(slot, numSlots, ...): numSlots >= slot is a shape the filter
+    // drops.
     fake.samples = List.of(
         new PerfSample(100, 100, 5_000, 4_000, 60),
         new PerfSample(110, 200, 5_100, 4_100, 60)

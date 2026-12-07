@@ -22,18 +22,17 @@ import java.util.function.Function;
 /// [TxMonitorService#tryAwaitCommitmentViaWebSocket]).
 ///
 /// Development setups only, since no public cluster lags like this: on an agave
-/// test validator running TowerBFT (before 4.5.0-alpha.2, started without
-/// `--alpenglow`) `finalized` trails `confirmed` by about 32 slots, and the
-/// finalized subscription outlasts the websocket await. The polling fallback
-/// then releases the await at `confirmed` wherever the status is read from the
-/// processed bank: for every transaction on a validator older than 4.4, which
-/// ignores a status read's commitment, and on 4.4 for one polled with no
-/// commitment named (`verifyExpired` false, or an await at `PROCESSED`). That
-/// is before the root bank that finalized simulations read contains the
-/// transaction, so a dependent follow-up can fail simulation, and that result
-/// is returned rather than retried. On 4.4 a transaction polled at `finalized`,
-/// as the default settings are, is released once its block is final and, with
-/// `retrySend`, is resent meanwhile. Start the validator with `--alpenglow`.
+/// test validator running TowerBFT, `finalized` trails `confirmed` by about 32
+/// slots, and the finalized subscription outlasts the websocket await. The
+/// polling fallback then releases the await at `confirmed` wherever the status
+/// is read from the processed bank: for every transaction on a validator older
+/// than 4.4, which ignores a status read's commitment, and on 4.4 for one
+/// polled with no commitment named (`verifyExpired` false, or an await at
+/// `PROCESSED`). That is before the root bank that finalized simulations read
+/// contains the transaction, so a dependent follow-up can fail simulation, and
+/// that result is returned rather than retried. On 4.4 a transaction polled at
+/// `finalized`, as the default settings are, is released once its block is
+/// final and, with `retrySend`, is resent meanwhile.
 public interface InstructionService {
 
   static InstructionService createService(final RpcCaller rpcCaller,
@@ -295,10 +294,8 @@ public interface InstructionService {
   /// the monitor's, was accepted (answered with the signature), and its status
   /// then settled as not landed, so the call ends instead of rebuilding,
   /// whatever `maxRetriesAfterExpired` allows; `maxRetriesAfterExpired` bounds
-  /// the rebuilds after attempts with an accepted send, so a provider that
-  /// refuses every send costs one block hash window with `verifyExpired` true,
-  /// or one websocket await and a polling pass with `false`, not a rebuild
-  /// loop. Its `reason()` tells a key or plan to fix (`UNAUTHORIZED`, a 401,
+  /// the rebuilds after attempts with an accepted send. Its `reason()` tells
+  /// a key or plan to fix (`UNAUTHORIZED`, a 401,
   /// 402 or 403) and a rate to pace (`RATE_LIMITED`) from a refusal (see
   /// `SendFailure.Refused`), and its last failure's `retryAfterSeconds()`,
   /// when the provider sent one, says how long to wait whatever the reason: a
@@ -306,8 +303,8 @@ public interface InstructionService {
   /// send of the last attempt reached a server, because each connection never
   /// formed (refused, unresolved or timed out while connecting, which holds
   /// for the JDK client's defaults; see `TxMonitorService.validateResponse`),
-  /// so it arrives within a round of connection attempts rather than a block
-  /// hash window, and a caller that rebuilds on it paces itself.
+  /// so it arrives within a round of connection attempts, and a caller that
+  /// rebuilds on it paces itself.
   /// [TxMonitorStoppedException]: the monitor's loop stopped, before an attempt
   /// or with one pending (below). [OutcomeUnknownException]: any other failure
   /// ended the call while a transaction it sent may still land, that failure

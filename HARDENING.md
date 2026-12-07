@@ -264,8 +264,7 @@ assertions").
     by `RpcCallerTests.theBlockingGetWithAnExplicitContextReturnsTheCallsResult`.
   - `EpochInfoServiceImpl.run` dereferenced a null `slotStats`.
     `SlotPerformanceStats.calculateStats` returns null whenever every sample is
-    filtered out, which includes the opening slots of an epoch that it skips
-    deliberately, so the loop died exactly when a new epoch began. Pinned by
+    filtered out, so the loop died. Pinned by
     `EpochInfoServiceTests.everySampleBeingFilteredOutDoesNotKillTheLoop`.
   - `CachedAddressLookupTable.read` resolved the deactivation slot at an
     absolute offset, so every table restored from cache read as deactivated.
@@ -494,8 +493,8 @@ implementation locks the bug in.
   so it is monitored too, and a resend's no longer ends the commitment
   monitor's loop. The fix as first committed rebuilt after every verified
   expiry, so against a provider that refuses every send a caller with an
-  unlimited `maxRetriesAfterExpired` looped for good, one block hash window,
-  about 37 s, per attempt; owner review found it before the push. An attempt
+  unlimited `maxRetriesAfterExpired` looped for good; owner review found it
+  before the push. An attempt
   none of whose sends was accepted now ends the call with
   `SendNotAcceptedException` at its verdict, read from a per-attempt
   `SendLedger` of the first send, the failover and every resend.

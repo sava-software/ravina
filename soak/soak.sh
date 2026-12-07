@@ -474,13 +474,10 @@ if [ "$EXTERNAL" = 0 ]; then
     ALPENGLOW_FLAG=(--alpenglow)
   fi
   # SIMD-0525's 200 ms slots, which mainnet has run since epoch 1053 (2026-10-09). The gate
-  # reduce_slot_time_to_200ms is in 4.2.2's feature set and, like every feature the test
-  # validator knows, active at genesis, but a slot-time gate takes effect one epoch after its
-  # activation epoch, so a validator left at epoch 0 runs 400 ms slots for its whole life
-  # (measured 2026-10-27: 75 slots in 30 s). Warping the ledger to the first slot of epoch 1
-  # puts the run under the gate, 200 ms slots and a 150-block hash window of about 30 s, through
-  # the mechanism mainnet uses (64 ticks per slot, a shorter tick); --ticks-per-slot 32 would
-  # give the same slot time by a different one. run.txt records getEpochInfo for this.
+  # reduce_slot_time_to_200ms is in 4.2.2's feature set and active at genesis, but a slot-time
+  # gate takes effect one epoch after its activation epoch. Warping the ledger to the first
+  # slot of epoch 1 puts the run under the gate, 200 ms slots and a 150-block hash window of
+  # about 30 s. run.txt records getEpochInfo for this.
   WARP_SLOT=432000
   log "starting $SOAK_VALIDATOR ${ALPENGLOW_FLAG[*]:-} --warp-slot $WARP_SLOT (ledger $LEDGER_DIR, reset)"
   (cd "$RUN_DIR" && exec "$SOAK_VALIDATOR" ${ALPENGLOW_FLAG[@]+"${ALPENGLOW_FLAG[@]}"} --warp-slot "$WARP_SLOT" \

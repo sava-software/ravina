@@ -257,8 +257,8 @@ public class BaseInstructionService implements InstructionService {
           }
           if (sigStatus == null) {
             // A rebuild re-simulates, re-prices and takes a new block hash; a refusal tied to the
-            // key, the provider or its rate would answer it the same way, one block hash window
-            // at a time. With verifyExpired false the null verdict was the first missing status,
+            // key, the provider or its rate would answer it the same way. With verifyExpired
+            // false the null verdict was the first missing status,
             // so the attempt may still land, and every verdict after it names it.
             final var reading = ledger.reading();
             final var attempt = new TxAttempt(

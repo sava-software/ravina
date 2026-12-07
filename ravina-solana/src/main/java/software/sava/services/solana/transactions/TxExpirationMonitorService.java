@@ -43,7 +43,7 @@ class TxExpirationMonitorService extends BaseTxMonitorService {
   /// surveyed) this buffer is the only margin, and it is kept for those. The
   /// margin is denominated in blocks while the lag it covers is wall-clock, so
   /// SIMD-0525 halved it: without the check a nil is wrong only when the
-  /// backend answering the status read has not replayed through the last block
+  /// backend answering the status read has not finalized through the last block
   /// that could hold the transaction, the one after the hash's last valid
   /// height, while the one answering the height is at least 32 blocks past that
   /// height, a lag of at least 32 blocks between the two: about 6.9 s at the

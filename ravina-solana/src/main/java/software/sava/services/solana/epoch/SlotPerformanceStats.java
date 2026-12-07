@@ -66,7 +66,7 @@ public record SlotPerformanceStats(int median,
     }
     final var msPerSlotArray = samples.stream()
         .filter(s ->
-            Long.compareUnsigned(s.numSlots(), s.slot()) < 0 // Ignore opening epoch slots.
+            Long.compareUnsigned(s.numSlots(), s.slot()) < 0
                 && s.samplePeriodSecs() > 0
                 && s.numSlots() > 0)
         .mapToInt(s -> {

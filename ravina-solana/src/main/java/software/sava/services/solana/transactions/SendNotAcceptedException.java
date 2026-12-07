@@ -7,7 +7,7 @@ import java.util.List;
 /// call's last attempt was accepted (answered with the signature), neither the call's own sends
 /// nor the monitor's resends, and the attempt's status then settled as not landed. A rebuild
 /// re-simulates, re-prices and takes a new block hash, and a refusal tied to the key, the
-/// provider or its rate would answer it the same way, one block hash window at a time, so the
+/// provider or its rate would answer it the same way, so the
 /// call ends here whatever `maxRetriesAfterExpired` allows, and the caller owns the retry.
 ///
 /// With `verifyExpired` true the last attempt is `EXPIRED`: its block hash expired and a

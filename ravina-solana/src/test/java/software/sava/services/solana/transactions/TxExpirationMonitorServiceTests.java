@@ -315,9 +315,9 @@ final class TxExpirationMonitorServiceTests {
     assertTrue(service.coverSlots.isEmpty(), "an expired transaction takes its cover slot with it");
   }
 
-  /// The cover slot is recorded once and never moved. agave 4.5's history root trails the
-  /// finalized slot by design, so a bar that followed each pass's fresh slot would stay ahead
-  /// of a node whose history is a few slots behind and the verdict would never come. Here the
+  /// The cover slot is recorded once and never moved. A bar that followed each pass's fresh
+  /// slot would stay ahead of a node whose history is a few slots behind and the verdict
+  /// would never come. Here the
   /// chain's slot moves on twice while the node stays one slot short of the recorded slot,
   /// and the recorded slot is still the bar when the node reaches it.
   @Test

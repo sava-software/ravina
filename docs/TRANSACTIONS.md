@@ -115,8 +115,7 @@ Alpenglow node, which every public cluster has been since October 2026, both
 levels move on the same root event, so a `FINALIZED` read costs no extra wait,
 and the Solana Foundation's Alpenglow guide says `confirmed` is removed in a
 later release. `finalized` trails `confirmed` on development setups only (an
-agave test validator on TowerBFT, before 4.5.0-alpha.2 and started without
-`--alpenglow`, or a Surfpool surfnet, which reports `finalized` 30 slots
+agave test validator on TowerBFT, or a Surfpool surfnet, which reports `finalized` 30 slots
 behind): there a `FINALIZED` read and subscription lag confirmation by about
 32 slots, so a settled websocket await runs out its timeout and polling
 settles it. It does so on `CONFIRMED` wherever the read is answered from the
@@ -210,14 +209,14 @@ an RPC per transaction. Agave runs every live signature subscription through
 `Bank::get_signature_status_processed_since_parent` on each commitment update
 (`rpc/src/rpc_subscriptions.rs`, `notify_watchers`), and that reads the status cache across
 the bank's ancestors, so a signature that landed before the subscription registered is found
-on the next update; the lookup is the same at `v4.4.0` and `v4.5.0-beta.0`, what the public
-clusters run. Measured on a local Agave 4.2.2 test validator on 2026-09-26, running
+on the next update; the lookup is the same at `v4.4.0` and `v4.5.0-beta.0`. Measured on a
+local Agave 4.2.2 test validator on 2026-09-26, running
 TowerBFT (started without `--alpenglow`): six subscriptions made only after
 `getSignatureStatuses` already reported `confirmed` were each notified about one slot later,
 no slower than subscriptions made right after the send (`soak/README.md` has the table). The
 status-cache lookup is the same under Alpenglow, but the channel depends on the level: a
 `finalized` subscription, which is what ravina subscribes at above `PROCESSED`, is re-checked
-on every commitment-service pass (`notify_subscribers`, sent after votor's `Notarize` and
+on every commitment-service pass (`notify_subscribers`, sent after `Notarize` and
 `Rooted` updates alike) against the bank at `highest_super_majority_root`, which only a
 `Rooted` update advances, so a late subscription is found on the next pass; a `confirmed`
 subscription is notified from the optimistically-confirmed bank tracker. The measurement
@@ -293,9 +292,7 @@ the failover and every resend, are recorded in the caller's `SendLedger`, and an
 of whose sends was accepted (answered with the signature) ends the call with
 `SendNotAcceptedException` at its `null` verdict, a verified expiry or, with
 `verifyExpired` false, the first missing status, instead of rebuilding, whatever
-`maxRetriesAfterExpired` allows. A provider that refuses every send therefore costs one
-block hash window, or with `verifyExpired` false one websocket await and a polling pass,
-not an unbounded rebuild loop; the error waits on working status reads, and with
+`maxRetriesAfterExpired` allows. The error waits on working status reads, and with
 `verifyExpired` true on chain progress too, as `EXPIRED` does. The monitor's resends go to the
 first peer, in the balancer's order, with capacity for the send weight (a full
 bucket, where the bucket is smaller than the weight), and are deferred a pass when none
@@ -310,7 +307,7 @@ last send first (`TxCommitmentMonitorService.RESEND_ORDER`, a stable sort, so ex
 keep the batch's order), and a declined ask ends the pass's resends, since no peer has the
 capacity for the rest either, short of a refill between two asks that a later one would
 take ahead of an earlier. So a due resend is never carried ahead of one with fewer resends,
-nor, at one count, ahead of one sent longer ago, whose window closes first: what a pass
+nor, at one count, ahead of one sent longer ago: what a pass
 leaves keeps its count and last send, the next pass orders it the same way, and a cohort of
 equal counts rotates through the refill, each transaction's first resend before any one's
 second. Until 2026-10-30 a pass asked for every due resend in its batch's

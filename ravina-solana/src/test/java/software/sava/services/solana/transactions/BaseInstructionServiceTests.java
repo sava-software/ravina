@@ -1171,7 +1171,7 @@ final class BaseInstructionServiceTests {
   }
 
   /// The regression for a provider that refuses every send: the call rebuilt after every
-  /// verified expiry, about one block hash window apart, for as long as
+  /// verified expiry, for as long as
   /// `maxRetriesAfterExpired` allowed, which for `Integer.MAX_VALUE` is for good. Run against
   /// the code before the ledger, it published four times and returned the settled status the
   /// fake scripted after three expiries.

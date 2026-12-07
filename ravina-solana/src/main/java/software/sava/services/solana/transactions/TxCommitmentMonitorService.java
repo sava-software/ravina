@@ -44,7 +44,7 @@ final class TxCommitmentMonitorService extends BaseTxMonitorService implements T
   /// declined ask ends the pass's resends: the rest would be declined too, short of a refill in
   /// the moment between two asks, which a later one would then take ahead of an earlier. So a
   /// due resend is never carried ahead of one with fewer resends, nor, at one count, ahead of
-  /// one sent longer ago, whose window closes first: the contexts a pass leaves keep their
+  /// one sent longer ago: the contexts a pass leaves keep their
   /// count and last send, the next pass orders them the same way, and a cohort of equal counts
   /// rotates, each transaction's first resend before any one's second. The sort is stable, so
   /// exact ties keep the batch's order. Until 2026-10-30 a pass asked for every due

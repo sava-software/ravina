@@ -13,16 +13,15 @@ import static software.sava.rpc.json.http.request.Commitment.*;
 /// publishes both levels for it, through two channels, so one may lead the
 /// other by a moment but nothing sits between `processed` and `finalized`.
 /// `finalized` trails `confirmed` on development setups only, by about 32
-/// slots: on an agave test validator running TowerBFT (before 4.5.0-alpha.2,
-/// started without `--alpenglow`), where `confirmed` is optimistic
-/// confirmation, and on a Surfpool surfnet, which runs no consensus and reports
-/// `finalized` a fixed 30 slots behind `confirmed`. There this policy still
-/// accepts a `CONFIRMED` status as final while its settled reads are at
-/// `finalized`. On that agave validator a transaction released at confirmation
-/// is also absent from the root bank a finalized simulation reads; Surfpool
-/// simulates against current state and only delays statuses, block hashes and
-/// heights. Logs report the observed level, so a `CONFIRMED` release there is
-/// never logged as finalized.
+/// slots: on an agave test validator running TowerBFT, where `confirmed` is
+/// optimistic confirmation, and on a Surfpool surfnet, which runs no consensus
+/// and reports `finalized` a fixed 30 slots behind `confirmed`. There this
+/// policy still accepts a `CONFIRMED` status as final while its settled reads
+/// are at `finalized`. On that agave validator a transaction released at
+/// confirmation is also absent from the root bank a finalized simulation reads;
+/// Surfpool simulates against current state and only delays statuses, block
+/// hashes and heights. Logs report the observed level, so a `CONFIRMED` release
+/// there is never logged as finalized.
 ///
 /// Asking and answering are separate. Ravina never asks for `confirmed` on
 /// its own behalf: a request it makes for settled state names [#COMMITMENT],

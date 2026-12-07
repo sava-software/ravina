@@ -160,8 +160,8 @@ counts them, so an hour against a stalled pipeline stays bounded in memory and i
 
 ### The validator
 
-Unless the run names an endpoint, the runner starts a local Agave test validator; the version
-measured so far is 4.2.2. The binary comes from `--validator`, then `SOAK_VALIDATOR`, then the Agave
+Unless the run names an endpoint, the runner starts a local Agave test validator. The binary
+comes from `--validator`, then `SOAK_VALIDATOR`, then the Agave
 4.2.2 release under `~/.local/share/solana/install/releases/` if it is installed, then
 `solana-test-validator` on `PATH`. It is started as
 
@@ -169,20 +169,18 @@ measured so far is 4.2.2. The binary comes from `--validator`, then `SOAK_VALIDA
 <validator> --alpenglow --warp-slot 432000 --ledger build/ledger --reset --quiet --rpc-port 8899 --faucet-port 9900
 ```
 
-`--alpenglow` is passed when the binary's `--help` lists it, as every release from 4.2.0 through
-4.5.0-alpha.2 does. Without it every release before 4.5.0-alpha.2 runs TowerBFT, where ravina's
+`--alpenglow` is passed when the binary's `--help` lists it. Without it every release before
+4.5.0-alpha.2 runs TowerBFT, where ravina's
 `FINALIZED` reads and subscriptions lag confirmation by about 32 slots and every websocket await
 runs out its timeout and falls back to polling; from 4.5.0-alpha.2 Alpenglow is on at genesis and
 the flag is a deprecated no-op that prints a warning.
 
 `--warp-slot 432000` puts the run in epoch 1, for SIMD-0525's 200 ms slots. The gate
-`reduce_slot_time_to_200ms` is in 4.2.2's feature set and, like every feature the test validator
-knows, active at genesis, but a slot-time gate takes effect one epoch after its activation epoch, so
-a validator left at epoch 0 runs 400 ms slots for its whole life. Measured 2026-10-27 on 4.2.2 with
+`reduce_slot_time_to_200ms` is in 4.2.2's feature set and active at genesis, but a slot-time gate
+takes effect one epoch after its activation epoch. Measured 2026-10-27 on 4.2.2 with
 `--alpenglow`: 75 slots in 30 s at epoch 0, and after the warp 100 slots in 20 s with
 `getLatestBlockhash` reporting a last valid block height 150 blocks ahead, the 30 s window mainnet
-has had since epoch 1053. The warp keeps the mechanism mainnet uses, 64 ticks per slot with a
-shorter tick; `--ticks-per-slot 32` gives the same slot time by a different one. The 4.3.0 test
+has had since epoch 1053. The 4.3.0 test
 validator measured about the same at epoch 0, 52 slots in 20 s. `run.txt` records the run's
 `getEpochInfo`, whose `epoch` of 1 says the gate was in effect.
 
@@ -971,7 +969,7 @@ Exit 1 on gate 6: 1,200 submitted, 1,200 settled, 1,066 `OK` and 134 `THREW`, 0 
   server may be a gateway that forwarded it first, and each resend's response is recorded in
   the caller's `SendLedger`. When none of an attempt's sends is accepted, the call throws
   `SendNotAcceptedException` at its verified expiry, so a transaction refused on every send
-  is counted `THREW` as in this run, one block hash window later rather than at once.
+  is counted `THREW` as in this run.
 
 **Rate limit on the busy peer, 2026-09-26 (`smoke-20260926T230444Z`, two peers, the proxy on
 peer 1 with `rate-limit:on=10,off=50`, peer 2 pass-through, fixed signer and monitor).** All

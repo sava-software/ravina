@@ -1710,7 +1710,7 @@ final class TxCommitmentMonitorServiceTests {
     assertEquals(List.of(sendB, sendC, sendA), publisher.retried, "fewest resends first, whatever the batch's order");
   }
 
-  /// Of one resend count the oldest last send is asked first, since its window closes first:
+  /// Of one resend count the oldest last send is asked first:
   /// the batch here holds the newest first.
   @Test
   void ofOneResendCountTheOldestLastSendIsAskedFirst() {

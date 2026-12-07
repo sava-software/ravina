@@ -6,7 +6,7 @@ import java.util.List;
 /// Thrown by `TxMonitorService.validateResponse` when no send of a transaction reached a server,
 /// because each connection never formed: refused, unresolved or timed out while connecting.
 /// Nothing of that attempt is in flight, so it is not awaited, and the failure arrives within a
-/// round of connection attempts rather than a block hash window: a caller that rebuilds on it
+/// round of connection attempts: a caller that rebuilds on it
 /// paces itself. Its attempt is [TxAttempt.Status#NEVER_LEFT]. That reading holds for the JDK
 /// client's defaults; see `TxMonitorService.validateResponse`.
 ///

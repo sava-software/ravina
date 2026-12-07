@@ -155,7 +155,7 @@ final class BaseBatchInstructionServiceTests {
   }
 
   /// A batch none of whose sends was accepted ends the run, as it ends a single call, rather
-  /// than rebuilding it one block hash window at a time, and the batch that settled before it
+  /// than rebuilding it, and the batch that settled before it
   /// is reported with the exception rather than discarded with it.
   @Test
   void aRefusedBatchEndsTheRunWithTheBatchesSettledBeforeIt() {

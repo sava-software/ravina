@@ -227,10 +227,8 @@ final class EpochInfoServiceImpl implements EpochInfoService {
   }
 
   /// Seeds a [Cycle] from the first sample. `calculateStats` yields null when
-  /// every sample is filtered out — notably at the opening slots of an epoch,
-  /// which it skips deliberately. [Epoch] already falls back to the configured
-  /// default; the loop must too, or it dies with an NPE exactly when a new
-  /// epoch begins.
+  /// every sample is filtered out. [Epoch] already falls back to the configured
+  /// default; the loop must too, or it dies with an NPE.
   private Cycle newCycle(final Epoch sample, final long fetchSamplesAfter) {
     final var slotStats = sample.slotStats();
     return new Cycle(
