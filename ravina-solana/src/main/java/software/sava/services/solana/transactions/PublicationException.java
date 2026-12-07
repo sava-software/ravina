@@ -10,10 +10,9 @@ import java.util.Optional;
 /// caller decides whether to rebuild from the catch type and these accessors alone, never from a
 /// JDK cause: [#attempts()] is every transaction the call signed and handed to a send, in order,
 /// with the sends its ledger recorded, and [#lastAttempt()] the one the verdict is about;
-/// [#mayStillLand()] says whether any of them may still land, [#landable()] names each that may,
-/// and [#landableUntil()] the last block height at which any of them can; [#reason()] says why
-/// the call ended. The message ends with the same landability, so a page that prints only the
-/// message still says it.
+/// [#mayStillLand()] says whether any of them may still land and [#landable()] names each that
+/// may; [#reason()] says why the call ended. The message ends with the same landability, so a
+/// page that prints only the message still says it.
 ///
 /// The subtype says how the call ended. [SendNotAcceptedException]: no send of the last attempt
 /// was accepted, and its status settled as not landed. [SendNeverLeftException]: no send of the
@@ -132,7 +131,7 @@ public abstract sealed class PublicationException extends RuntimeException
 
   /// `ending` followed by the landability of `attempts` and a period: nothing landable, the one
   /// landable attempt when it is `named` (the attempt `ending` names, or null for none), one
-  /// landable attempt sent earlier, or how many may land and the last height at which any can.
+  /// landable attempt sent earlier, or how many may land.
   /// Signatures are base58 and heights unsigned: a verdict never runs a configured format.
   static String message(final String ending, final List<TxAttempt> attempts, final TxAttempt named) {
     final var landable = TxAttempt.landable(attempts);

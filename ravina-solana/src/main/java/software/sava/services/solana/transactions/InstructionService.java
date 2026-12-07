@@ -12,27 +12,25 @@ import java.util.List;
 import java.util.function.Function;
 
 /// Builds, sends and awaits transactions for lists of instructions. The
-/// commitment arguments follow [TxMonitorService#queueResult]: `CONFIRMED`
-/// and `FINALIZED` are one settled level, met by either observed status, so
-/// the overloads that take no commitment await `FINALIZED` and are released
-/// once the transaction is settled, which on an Alpenglow cluster is the same
-/// event as its confirmation. Block hashes are read and transactions simulated
+/// commitment arguments follow [TxMonitorService#queueResult]: `CONFIRMED` and
+/// `FINALIZED` are one settled level, met by either observed status, so the
+/// overloads that take no commitment await `FINALIZED` and are released once
+/// the transaction is settled. Block hashes are read and transactions simulated
 /// at the finalized commitment. Over the websocket a `PROCESSED` await with a
 /// higher on-error commitment waits for the settled level (see
 /// [TxMonitorService#tryAwaitCommitmentViaWebSocket]).
 ///
-/// Development setups only, since no public cluster lags like this: on an agave
-/// test validator running TowerBFT, `finalized` trails `confirmed` by about 32
-/// slots, and the finalized subscription outlasts the websocket await. The
-/// polling fallback then releases the await at `confirmed` wherever the status
-/// is read from the processed bank: for every transaction on a validator older
-/// than 4.4, which ignores a status read's commitment, and on 4.4 for one
-/// polled with no commitment named (`verifyExpired` false, or an await at
-/// `PROCESSED`). That is before the root bank that finalized simulations read
-/// contains the transaction, so a dependent follow-up can fail simulation, and
-/// that result is returned rather than retried. On 4.4 a transaction polled at
-/// `finalized`, as the default settings are, is released once its block is
-/// final and, with `retrySend`, is resent meanwhile.
+/// On an agave test validator running TowerBFT, `finalized` trails `confirmed`
+/// by about 32 slots, and the finalized subscription outlasts the websocket
+/// await. The polling fallback then releases the await at `confirmed` wherever
+/// the status is read from the processed bank: for every transaction on a
+/// validator older than 4.4, which ignores a status read's commitment, and on
+/// 4.4 for one polled with no commitment named (`verifyExpired` false, or an
+/// await at `PROCESSED`). That is before the root bank that finalized
+/// simulations read contains the transaction, so a dependent follow-up can fail
+/// simulation, and that result is returned rather than retried. On 4.4 a
+/// transaction polled at `finalized`, as the default settings are, is released
+/// once its block is final and, with `retrySend`, is resent meanwhile.
 public interface InstructionService {
 
   static InstructionService createService(final RpcCaller rpcCaller,
@@ -284,8 +282,7 @@ public interface InstructionService {
   /// [PublicationException], short of an interrupt or an `Error`, which
   /// propagate as themselves; its accessors are the whole verdict:
   /// `mayStillLand()` says whether anything the call sent may still land,
-  /// `landable()` names each such transaction and `landableUntil()` the last
-  /// block height at which any of them can, `reason()` says why the call
+  /// `landable()` names each such transaction, `reason()` says why the call
   /// ended, and `attempts()` what it sent, each attempt's `sends()` counting
   /// its first send, failover and resends, with `lastAttempt()` the attempt the
   /// verdict is about, empty only for a stop that refused the call before its

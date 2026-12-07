@@ -103,13 +103,12 @@ public interface TxMonitorService extends Worker {
 
   void run(final Executor executor);
 
-  /// Completes with the signature's status once it meets `awaitCommitment`,
-  /// or `awaitCommitmentOnError` if the transaction failed. `PROCESSED` is
-  /// met by any status. `CONFIRMED` and `FINALIZED` are one settled level,
-  /// met by either: on an Alpenglow cluster, which every public cluster is,
-  /// they are the same event, and on a TowerBFT test validator, a development
-  /// setup, ravina accepts a confirmed transaction as final, so an await on
-  /// `FINALIZED` is released by a `CONFIRMED` status too.
+  /// Completes with the signature's status once it meets `awaitCommitment`, or
+  /// `awaitCommitmentOnError` if the transaction failed. `PROCESSED` is met by
+  /// any status. `CONFIRMED` and `FINALIZED` are one settled level, met by
+  /// either: on a TowerBFT test validator, a development setup, ravina accepts
+  /// a confirmed transaction as final, so an await on `FINALIZED` is released
+  /// by a `CONFIRMED` status too.
   ///
   /// Completes with `null` when the transaction is judged never to have landed.
   /// With `verifyExpired` true that judgement waits until the settled block
