@@ -454,7 +454,9 @@ registering (`sendToSubscribeMillis`), each -1 when unobserved. `sendRpcMillis` 
 call's own length, and `retries` counts the sends of the same signature beyond the first. That is
 the signature the result carries: a transaction that expired and was rebuilt reports the rebuilt
 transaction's sends, and its first incarnation's resends are in the client log (`Resent
-transaction`) and in the `Unjoined at end` lines the client writes before shutdown, not here.
+transaction`) and in the `Unjoined at end` lines the client writes before shutdown; `attemptSends`
+has only the count of each attempt's sends. A `blackhole` fault names the signature it swallowed,
+so `attemptSignatures` ties a swallowed send to its call, which the report's section 10 does.
 
 **`ravina.soak.SignatureSubscription`**: one per step in a subscription's life, from the socket
 proxy: `SUBSCRIBE`, `SUBSCRIBE_REFUSED` (the socket returned false), `NOTIFIED` (with `error` set
@@ -1276,6 +1278,70 @@ floor's 200, each a status read for the batch) and resend demand against the sen
 5 weight a second per lost transaction for the resends actually sent, landed or not, and an ask on
 every pass for the ones refused, which the blackhole run measured and the rule on charged sends in
 `../docs/TRANSACTIONS.md` now states.
+
+### A send peer that drops what it accepts, beside a healthy one, 2026-12-07
+
+Six runs on main at `eb4feba` with the harness's attempt fields as first written (the report's
+table came after the runs), against the Agave 4.5.0-beta.0 test validator, the first runs here on
+a 4.5 release: `--validator` named it, since the 4.2.2 release the runner falls back to is no
+longer installed. The runner started it as before; `--alpenglow` is still listed there and does
+nothing, and after `--warp-slot 432000` every run counted 106 or 107 slots in 20 s by `getSlot`,
+187 to 189 ms a slot. The library's monitor defaults, 2 tx/s for 120 s, 50/s a peer, JDK 25.0.5.1,
+no other build running on the machine. The dropping peer is `blackhole:off=0`: it answers every
+send with the signature and forwards none, for the whole run. "Swallowed" below is the report's
+"Swallowed sends by call".
+
+**Shakeout (`lag-shakeout-20261207T214100Z`, one peer, no fault, 60 s).** Passed: 120 of 120
+settled by notification, send to result p50 116 / p90 184 / p99 206 / max 214 ms.
+
+**Control (`lag-control2-20261207T214240Z`, two peers, no fault).** Passed: 240 of 240 settled by
+notification in one attempt and one send each, processInstructions p50 91 / p90 150 / p99 198 /
+max 201 ms.
+
+**The dropping peer first (`lag-x1-cap50-20261207T214556Z`, two peers,
+`SOAK_FAULT=blackhole:off=0`, `--drain 200`).** Gate 5 failed, as it must with no call settled by
+notification. 231 of 240 landed and 9 ended `EXPIRED`; of 1,072 sends 841 were swallowed.
+
+- All 240 calls sent first to the dropping peer, to the end of the run: its sends are answered, so
+  nothing counts against it as an error.
+- The 231 landed through a resend that reached the healthy peer: the landing attempt took 2 to 5
+  sends and all but the last were swallowed. processInstructions p50 5,524 / p90 8,008 / max
+  11,529 ms against the control's 91 / 150 / 201.
+- The 9 that expired were among the last ten submitted. Once the other calls had landed, about
+  127 s in, their resends no longer outran the dropping peer's bucket: every send, 12 or 13 an
+  attempt, went to it, as both rebuilds did. Three attempts, 102.6 s (p50) to `EXPIRED`.
+
+**The same with capacity to spare (`lag-x1-cap1000-20261207T215014Z`,
+`SOAK_RPC_CAPACITY=1000`).** Gate 5 failed. Nothing landed: 240 of 240 `EXPIRED` after three
+attempts, processInstructions p50 103.1 / max 103.9 s. All 8,604 sends were swallowed, the 480
+rebuilds among them, and the healthy peer was sent no transaction.
+
+**The same at a transaction every four seconds (`lag-x1-cap50-slow-20261207T215735Z`,
+`--rate 0.25`).** Passed: 30 of 30 landed, processInstructions p50 25.0 / p90 70.2 / max 86.0 s,
+16 calls in one attempt, 10 in two and 4 in three. Nothing landed in the first 54 s.
+
+- 14 first attempts lost all 11 of their sends and expired; 9 landed after 1 to 10 swallowed
+  sends.
+- The healthy peer was first for one rebuild at 86 s and for good from 91 s: 3 rebuilds and the
+  last 7 calls were sent to it alone and settled by notification, the calls in 0.21 s or less. At
+  2 tx/s the order never changed.
+
+**The dropping peer second (`lag-x2-cap50-20261207T215505Z`, two peers,
+`SOAK_PEER2_FAULT=blackhole:off=0`, `--drain 200`).** Passed, and no different from the control:
+240 of 240 by notification, processInstructions p50 83 / p90 190 / max 212 ms, no fault injected.
+The dropping peer was sent no transaction.
+
+What the six runs settle: ranked second, a peer that answers sends and drops them was sent no
+transaction while the first peer answered every send. Ranked first it takes every first send and
+every rebuild for as long as it stays first, and a transaction then lands only when one of its
+resends finds the dropping peer's bucket short of the send weight and goes to the other peer: after
+2 to 5 sends at 2 tx/s, not before 54 s into the run at a transaction every four seconds, and not
+at all with capacity to spare. Not measured: a failover or an overflowing resend reaching a
+dropping peer ranked second; how a node that is behind ranks against a healthy one (both peers here
+read one validator through equal proxies, so the order was the configured one until a latency
+sample changed it); the reads such a node would answer, which here came from a current validator;
+whether and how often a provider's node drops what it accepts, a one-node validator forwarding
+nothing; more than two peers; and a send balancer kept apart from the reads'.
 
 ### The 60-second shakeout, 2026-09-26
 
