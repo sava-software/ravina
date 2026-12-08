@@ -1039,8 +1039,7 @@ cost no courteous wait, because the calls in front of the send went to peer 2.
 `blackhole:on=20,off=100,methods=sendTransaction`, resends deferred while no peer has capacity
 for the send weight; before the review's fixes, which change nothing for one peer with a
 bucket above the send weight).** All gates passed: 1,200 of 1,200 `OK`, 0 pending, 200 websocket
-timeouts, 200 expiries and rebuilds, and every one of the 200 expired incarnations reported by
-the end-of-run diagnostic as never seen by the validator, which is what a swallowed send is.
+timeouts, 200 expiries and rebuilds.
 Against the first blackhole run: 897 faults instead of 2,750 and 697 resends instead of 2,757,
 because 3,068 resends were deferred (`Resend deferred, every send peer is docked`) while the
 bucket was in overdraft from the sends themselves; the bucket's lowest reading was −50 against
