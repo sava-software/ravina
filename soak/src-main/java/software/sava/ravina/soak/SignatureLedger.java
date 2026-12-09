@@ -97,9 +97,7 @@ final class SignatureLedger {
     return signature == null ? null : timelines.remove(signature);
   }
 
-  /// The signatures the workload never joined: those of the workers still pending, and the
-  /// first incarnations of transactions that expired and were rebuilt under a new signature,
-  /// until the sweep drops them.
+  /// The signatures the workload never joined.
   Map<String, Timeline> unjoined() {
     return Map.copyOf(timelines);
   }
