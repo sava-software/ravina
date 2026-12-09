@@ -1316,7 +1316,7 @@ rebuilds among them, and the healthy peer was sent no transaction.
 
 **The same at a transaction every four seconds (`lag-x1-cap50-slow-20261207T215735Z`,
 `--rate 0.25`).** Passed: 30 of 30 landed, processInstructions p50 25.0 / p90 70.2 / max 86.0 s,
-16 calls in one attempt, 10 in two and 4 in three. Nothing landed in the first 54 s.
+16 calls in one attempt, 10 in two and 4 in three. Nothing landed in the first 53 s.
 
 - 14 first attempts lost all 11 of their sends and expired; 9 landed after 1 to 10 swallowed
   sends.
@@ -1333,7 +1333,7 @@ What the six runs settle: ranked second, a peer that answers sends and drops the
 transaction while the first peer answered every send. Ranked first it takes every first send and
 every rebuild for as long as it stays first, and a transaction then lands only when one of its
 resends finds the dropping peer's bucket short of the send weight and goes to the other peer: after
-2 to 5 sends at 2 tx/s, not before 54 s into the run at a transaction every four seconds, and not
+2 to 5 sends at 2 tx/s, not before 53 s into the run at a transaction every four seconds, and not
 at all with capacity to spare. Not measured: a failover or an overflowing resend reaching a
 dropping peer ranked second; how a node that is behind ranks against a healthy one (both peers here
 read one validator through equal proxies, so the order was the configured one until a latency
