@@ -669,7 +669,7 @@ wrapper, one check loop per live wrapper) and `webSocketNotifyAgeMs`, and reads 
 passively from the harness's own record of the accepted wrapper, never through an accessor that
 would drive the recovery it is meant to observe.
 
-## Measurement: a late signature subscription is still notified
+## Measurement: a late signature subscription
 
 The plan this harness came from proposed a `getSignatureStatuses` check right after
 `signatureSubscribe` in `TxCommitmentMonitorService`, on the premise that a transaction already
@@ -680,7 +680,7 @@ Measured 2026-09-26 on a local Agave 4.2.2 test validator running TowerBFT (star
 `--alpenglow`) with sava-rpc 25.11.2, by a scratch program that is not part of the harness. The
 status-cache lookup is the same under Alpenglow, but the program's `CONFIRMED` subscriptions are
 agave's gossip watchers, notified from the optimistically-confirmed bank tracker, while ravina's
-`FINALIZED` subscriptions are commitment watchers, checked on every commitment-service pass, so the
+`FINALIZED` subscriptions are commitment watchers, so the
 path ravina uses has not been measured with a late subscription. Each round's transaction was a
 faucet airdrop to a fresh random key, watched on one websocket at `CONFIRMED`. Odd rounds
 subscribed right after the airdrop returned ("early"); even rounds polled `getSignatureStatuses`
