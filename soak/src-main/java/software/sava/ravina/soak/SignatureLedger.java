@@ -8,7 +8,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /// signature so the workload can join it to the result `processInstructions` hands back. The
 /// RPC proxy records each send; the wrapping websocket records the subscription's life. The
 /// workload removes the entry when its transaction settles; what it never comes back for stays
-/// for the end-of-run diagnostic, bounded by the number of submissions.
+/// for the end-of-run diagnostic.
 final class SignatureLedger {
 
   /// Nanosecond stamps from `System.nanoTime()`, 0 while unobserved. Volatile because the

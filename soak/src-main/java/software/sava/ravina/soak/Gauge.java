@@ -151,8 +151,7 @@ final class Gauge implements AutoCloseable {
     final var s = sample();
     // Nothing is swept from the ledger during a run: an entry the workload never joins is what
     // the end-of-run diagnostic exists to explain (a ten-minute age sweep once dropped the
-    // stuck worker's own signature 40 s before exit), and the ledger is bounded by the
-    // submission count.
+    // stuck worker's own signature 40 s before exit).
     try {
       csv.write(String.join(",",
           Long.toString(System.currentTimeMillis()),
