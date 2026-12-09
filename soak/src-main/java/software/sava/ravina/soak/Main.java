@@ -364,12 +364,11 @@ public final class Main {
   }
 
   /// For every signature still in the ledger at the end, the seams' timeline and the validator's
-  /// own answer, with transaction history searched, through the direct client: whether a
-  /// transaction the pipeline gave up on ever landed at all, logged one line per signature so
-  /// the client log can say why a run ended with work pending. The ledger holds more than the
-  /// pending workers' signatures: a transaction that expired and was rebuilt left its first
-  /// incarnation here too (the workload joins only the signature its result carries), so the
-  /// header gives both counts.
+  /// own answer, with transaction history searched, through the direct client, logged one line
+  /// per signature so the client log can say why a run ended with work pending. The ledger holds
+  /// more than the pending workers' signatures: a transaction that expired and was rebuilt left
+  /// its first incarnation here too (the workload joins only the signature its result carries),
+  /// so the header gives both counts.
   private static void diagnoseUnjoined(final SolanaRpcClient direct,
                                        final SignatureLedger ledger,
                                        final long pendingWorkers) {

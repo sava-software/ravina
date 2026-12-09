@@ -704,9 +704,8 @@ the slot `getSignatureStatuses` reported for the transaction; `notifyMillis` run
 | 11 | early | 117 | 118 | 618.2 |
 | 12 | late | 119 | 119 | 488.7 |
 
-Every late subscription was notified, about one slot later. A signature that landed before its
-subscription registered is found on the next update. The proposed status check after subscribing
-was therefore not adopted, and
+Every late subscription was notified, about one slot later. The proposed status check after
+subscribing was therefore not adopted, and
 `../docs/TRANSACTIONS.md` carries the rule.
 
 ## First runs

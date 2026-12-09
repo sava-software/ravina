@@ -1125,8 +1125,7 @@ final class TxCommitmentMonitorServiceTests {
     // Subscriptions are recorded synchronously, so this is checked before
     // joining: a second subscription here would otherwise be observed only
     // by waiting out a timeout. CONFIRMED and FINALIZED are one settled
-    // level, subscribed at FINALIZED, which an Alpenglow node publishes
-    // together with confirmation.
+    // level, subscribed at FINALIZED.
     assertEquals(List.of(new Subscription(FINALIZED, "sig")), webSocket.subscriptions,
         "awaiting CONFIRMED subscribes once, at the settled level");
     assertSame(settled, future.join());

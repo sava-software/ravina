@@ -200,8 +200,8 @@ samples and is read from source at `v4.5.0-beta.0`.
 
 ## A signature subscription made late
 
-**A signature subscription registered after the transaction confirmed is still notified,
-on the next commitment pass.** Do not add a `getSignatureStatuses` check after
+**A signature subscription registered after the transaction confirmed is still notified.**
+Do not add a `getSignatureStatuses` check after
 `signatureSubscribe` in `TxCommitmentMonitorService` to "close the race": there is none worth
 an RPC per transaction. Measured on a local Agave 4.2.2 test validator on 2026-09-26, running
 TowerBFT (started without `--alpenglow`): six subscriptions made only after
@@ -211,13 +211,12 @@ channel depends on the level: a
 `finalized` subscription, which is what ravina subscribes at above `PROCESSED`, is re-checked
 on every commitment-service pass (`notify_subscribers`, sent after `Notarize` and
 `Rooted` updates alike) against the bank at `highest_super_majority_root`, which only a
-`Rooted` update advances, so a late subscription is found on the next pass; a `confirmed`
+`Rooted` update advances; a `confirmed`
 subscription is notified from the optimistically-confirmed bank tracker. The measurement
 above subscribed at `confirmed` on TowerBFT, so it did not exercise the `finalized` path. The
 soak's Alpenglow runs exercised that path on a one-node `--alpenglow` test validator, but only
 with subscriptions made right after the send, so a late subscription has not been timed under
-Alpenglow on either path. Since a late subscription is still found on the next pass, the
-websocket timeout in `TxMonitorConfig` is margin for a dead connection, not for this ordering.
+Alpenglow on either path.
 
 ## The monitor's durations
 
