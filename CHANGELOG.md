@@ -1,5 +1,17 @@
 # Changelog
 
+## [25.9.4](https://github.com/sava-software/ravina/compare/25.9.3...25.9.4) (2026-12-11)
+
+
+### Bug Fixes
+
+* **deps:** bump solanaBOMVersion to 25.30.63 ([3decdb5](https://github.com/sava-software/ravina/commit/3decdb5a81df1b54eecaed3d15cad49d957397a5))
+* **deps:** bump solanaBOMVersion to 25.30.64 ([d4e9cb6](https://github.com/sava-software/ravina/commit/d4e9cb6a921deba8ee0d6b55a8f25ef9d54e98a2))
+* **deps:** bump solanaBOMVersion to 25.30.70 ([0abf6dd](https://github.com/sava-software/ravina/commit/0abf6dd897e52046cb9f4f85f1e5039b5cf2e4e9))
+* **deps:** bump solanaBOMVersion to 25.30.71 ([d7ec9f1](https://github.com/sava-software/ravina/commit/d7ec9f1a41c316d481b437ef0a24a1ee66effdb2))
+* **deps:** bump solanaBOMVersion to 25.30.73 for google-cloud-kms 2.107.0 ([77ff597](https://github.com/sava-software/ravina/commit/77ff5973058795f8d0cb33dbe583eb65a71c2afa))
+* **deps:** bump solanaBOMVersion to 25.30.76 for idl-clients 25.21.0 ([21ab30e](https://github.com/sava-software/ravina/commit/21ab30e03c0c4335935d5105b8c0b4961e958dd9))
+
 ## [25.9.3](https://github.com/sava-software/ravina/compare/25.9.2...25.9.3) (2026-11-11)
 
 
