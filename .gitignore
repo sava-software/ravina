@@ -30,7 +30,7 @@ ignore
 */configs/
 /sava
 /.sava
-Integ.*
+**/src/scratch/
 /symlinks/
 /.junie/
 

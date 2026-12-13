@@ -62,11 +62,32 @@ tasks.register<Test>("liveTest") {
   }
 }
 
+// Git-ignored local drivers (main() programs such as Integ.java) live in a source set the
+// hardening plugin never reads, in the package they exercise (sava-build's HARDENING.md, "The
+// class path is PIT's world"). Nothing wires the suite to check, and its test task is disabled
+// because the drivers are programs: there is nothing to discover.
+testing {
+  suites {
+    register<JvmTestSuite>("scratch") {
+      targets.configureEach {
+        testTask.configure {
+          enabled = false
+        }
+      }
+    }
+  }
+}
+
+// An audit would otherwise analyse the scratch source set, and so compile it on check.
+pluginManager.withPlugin("com.autonomousapps.dependency-analysis") {
+  extensions.getByName("dependencyAnalysis").withGroovyBuilder {
+    "issues" {
+      "ignoreSourceSet"("scratch")
+    }
+  }
+}
+
 hardening {
-  // The git-ignored Integ.java main lives in the test sources on a dev machine and
-  // nowhere in CI; kept out of the PIT/Jazzer recompile, it cannot make one checkout's
-  // mutant population or tool class path differ from another's.
-  recompileExcludes = listOf("Integ.java")
   mutation.register("googleKms") {
     // PIT runs the transport on the class path, so its native caller is in the unnamed module.
     minionJvmArgs = listOf("--enable-native-access=ALL-UNNAMED")
