@@ -221,9 +221,7 @@ under "Local ownership and measurements".
 
 The plugin's generated `<Harness>SeedReplayTest` replays every committed
 corpus inside `check`. A hand-written replay class earns its place only by
-pinning something the generated test does not. The three `FuzzCorpusReplayTests`
-classes (`ravina-core`, `ravina-solana`, `ravina-kms/core`) predate the
-generated tests and pin nothing they do not, so they are due for deletion.
+pinning something the generated test does not.
 
 ## Bugs the effort has found
 
