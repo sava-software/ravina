@@ -6,7 +6,6 @@ Components to ease the development of both generic and Solana based services.
 User documentation lives at [sava.software](https://sava.software/).
 
 * [Dependency Configuration](https://sava.software/quickstart)
-* [Ravina](https://sava.software/libraries/ravina)
 
 ## Build
 

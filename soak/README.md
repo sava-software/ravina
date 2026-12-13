@@ -641,7 +641,7 @@ reports it.
 
 - **`wrapper-close`**: the close alone; the replacement must open at once, with no backoff.
 - **`hook-throw`** / **`hook-error`**: the consumer refuses the next `count` candidates it is
-  offered, with an `IllegalStateException` or a `StackOverflowError`. The vault-stat-service
+  offered, with an `IllegalStateException` or a `StackOverflowError`. A consumer's
   scenario: a cache's subscribe failing on a replacement wrapper.
 - **`create-throw`** / **`create-error`**: the wrapping builder's `connectTimeout(Duration)`, which
   sava's `create()` calls before it constructs anything, throws for the next `count` calls: no
