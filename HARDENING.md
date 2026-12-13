@@ -836,8 +836,8 @@ lock with a synchronous oracle").
 
 ## Time-dependent code: what a clock buys, measured
 
-Time-dependent code takes an injected `NanoClock`; `AGENTS.md` lists the
-seams, and `TransactionProcessor`'s factory takes one too (its `publishedAt`
+Time-dependent code takes an injected `NanoClock`; `TransactionProcessor`'s
+factory takes one too (its `publishedAt`
 stamp reads it). The exception that shapes the tests is `Condition.await`: it
 is signallable, so a clock cannot stand in for it, and every test that drives a
 service loop therefore parks on real time. A fake clock's empty `sleeps` list

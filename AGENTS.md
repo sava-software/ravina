@@ -158,14 +158,11 @@ part of `check`. The rules and the update procedure are sava-build's README,
   `nanoTime()`, so a `TestClock` implementing only `nanoTime()` still advances
   both coherently. Treat those values as comparable to each other, not as an
   epoch, unless the clock is `SYSTEM`.
-- `EpochInfoServiceImpl` takes a `NanoClock` too (`EpochInfoService` has a
-  `createService(config, rpcCaller, clock)` overload; the two-arg form defaults
-  to `SYSTEM`). `WebSocketManagerImpl` and `TxCommitmentMonitorService` take a
-  `NanoClock` too (clockless factory overloads default to `SYSTEM`), and are
-  covered by in-memory fakes (a `Proxy`-backed `SolanaRpcClient`, a scripted
-  websocket, loops run synchronously on the test thread) plus per-class
-  `TestClock`s for exact timing boundaries. Copy those seams rather than
-  reaching for a real clock or a sleep.
+- `WebSocketManagerImpl` and `TxCommitmentMonitorService` are covered by
+  in-memory fakes (a `Proxy`-backed `SolanaRpcClient`, a scripted websocket,
+  loops run synchronously on the test thread) plus per-class `TestClock`s for
+  exact timing boundaries. Copy those seams rather than reaching for a real
+  clock or a sleep.
   [`HARDENING.md`](HARDENING.md) records what the migration measurably bought.
 - Reach for **package-private over reflection** when a test needs an internal:
   `EpochInfoServiceImpl.numSamples`/`lock`, `BaseTxMonitorService.workLock`,
@@ -266,6 +263,7 @@ disagree, the tasks win.
 
 This repository's own facts:
 
+- Only its owner consumes this repository's releases (owner decision, 2026-12-11).
 - **Read [`HARDENING.md`](HARDENING.md)** when working on the hardening setup
   itself, chasing a red suite, editing a `config/pitest/` record or README,
   preparing a release, or adding a parser, algorithm or strategy. It holds
@@ -277,8 +275,6 @@ This repository's own facts:
   in each module's `config/pitest/README.md`.
 - Before declaring a service or a test-only provider, read `HARDENING.md`,
   "PIT runs on the class path: services are declared twice".
-- PIT silently discards classpath roots whose path contains the string
-  "pitest" — never name directories that (plugin already handles this).
 - When adding a parser, algorithm or strategy: add unit tests, put it in a
   mutation suite, and extend a fuzz harness if it consumes external input. That
   habit keeps finding real bugs, most of them silent, and `HARDENING.md` lists
