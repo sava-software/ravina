@@ -5,6 +5,9 @@
       <verify-signatures>true</verify-signatures>
       <keyring-format>armored</keyring-format>
       <key-servers enabled="false"/>
+      <trusted-artifacts>
+         <trust file=".*-sources[.]jar" regex="true"/>
+      </trusted-artifacts>
       <trusted-keys>
          <trusted-key id="01870AD9C9DFBB1F3502D06FB89447F3AD5E2ABF" group="^software[.]sava($|([.].*))" regex="true"/>
          <trusted-key id="10F3C7A02ECA55E502BADCF3991EFB94DB91127D" group="org.ow2" name="ow2"/>
@@ -83,12 +86,6 @@
          </artifact>
       </component>
       <component group="net.sf.jopt-simple" name="jopt-simple" version="4.9">
-         <artifact name="jopt-simple-4.9-sources.jar">
-            <ignored-keys>
-               <ignored-key id="517B94F8D0A46317A28D8AB30DA8A5EC02D11EAD"/>
-            </ignored-keys>
-            <sha256 value="17cf5b2a5fc3da6a077e37ec6567ce4999a8518704ca1253cc07fac190f8ff02" origin="repo.maven.apache.org" reason="Signed by a key that must not vouch; only resolved by IDE sync"/>
-         </artifact>
          <artifact name="jopt-simple-4.9.jar">
             <ignored-keys>
                <ignored-key id="517B94F8D0A46317A28D8AB30DA8A5EC02D11EAD"/>
@@ -111,12 +108,6 @@
          </artifact>
       </component>
       <component group="org.gradle.toolchains" name="foojay-resolver" version="1.0.0">
-         <artifact name="foojay-resolver-1.0.0-sources.jar">
-            <ignored-keys>
-               <ignored-key id="1BD97A6A154E7810EE0BC832E2F38302C8075E3D"/>
-            </ignored-keys>
-            <sha256 value="eb6b5a258cbeac827029a9515c9fba3b982da7ba9821ad23393e25afce2f74fd" origin="plugins.gradle.org" reason="Signed by a key that must not vouch; only resolved by IDE sync"/>
-         </artifact>
          <artifact name="foojay-resolver-1.0.0.jar">
             <ignored-keys>
                <ignored-key id="1BD97A6A154E7810EE0BC832E2F38302C8075E3D"/>
@@ -131,12 +122,6 @@
          </artifact>
       </component>
       <component group="org.jetbrains" name="annotations" version="13.0">
-         <artifact name="annotations-13.0-sources.jar">
-            <ignored-keys>
-               <ignored-key id="2E3A1AFFE42B5F53AF19F780BCF4173966770193"/>
-            </ignored-keys>
-            <sha256 value="42a5e144b8e81d50d6913d1007b695e62e614705268d8cf9f13dbdc478c2c68e" origin="plugins.gradle.org" reason="Signed by a key that must not vouch; only resolved by IDE sync"/>
-         </artifact>
          <artifact name="annotations-13.0.jar">
             <ignored-keys>
                <ignored-key id="2E3A1AFFE42B5F53AF19F780BCF4173966770193"/>

@@ -88,7 +88,8 @@ Modules:
 - Commits follow Conventional Commits (`feat(core): ...`, `fix(gradle): ...`);
   release-please cuts releases from them.
 
-Every dependency is verified against `gradle/verification-metadata.xml`, the
+Every dependency, a sources jar aside, is verified against
+`gradle/verification-metadata.xml`, the
 signatures and checksums policy sava-build's `verificationPolicy` task guards as
 part of `check`. The rules and the update procedure are sava-build's README,
 "Verifying sava artifacts". What this repository adds:

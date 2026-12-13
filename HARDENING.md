@@ -213,9 +213,7 @@ under "Local ownership and measurements".
   the same change; removing `TableCacheConfig` on 2026-09-24 had to.
 - Seeds live in `src/test/resources/fuzz/<target>/` and are named for what
   they pin. A finding lands as `regression-<what>`, beside a named regression
-  test. If a corpus needs more provenance than a file name, put it in a README
-  *next to* the corpus directory, never inside it, where it would itself become
-  a seed.
+  test.
 - On a finding, Jazzer writes `crash-*` and `Crash_*.java` reproducers into the
   module directory. Use them, then delete them. Never commit them.
 
