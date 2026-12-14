@@ -939,9 +939,14 @@ final class BaseTxMonitorServiceTests {
   }
 
   /// Whether the loop is parked on its floor, read from the condition's
-  /// waiter queue under the lock, as [ParkedWaiter] does.
+  /// waiter queue under the lock, as [ParkedWaiter] does. A lock another
+  /// thread holds answers no without waiting for it: a parked loop holds none,
+  /// and a loop that ended holding it would never let go.
   private static boolean parkedOnFloor(final RecordingMonitor service) {
-    service.workLock.lock();
+    assertEquals(0, releaseHolds(service.workLock), "a call on the test thread kept a hold on the work lock");
+    if (!service.workLock.tryLock()) {
+      return false;
+    }
     try {
       return service.workLock.hasWaiters(service.processTransactions);
     } finally {
@@ -1033,6 +1038,7 @@ final class BaseTxMonitorServiceTests {
     private final Thread thread;
 
     ParkedWaiter(final ReentrantLock lock, final Condition condition) {
+      assertEquals(0, releaseHolds(lock), "a call on the test thread kept a hold on the lock");
       this.lock = lock;
       this.condition = condition;
       this.thread = new Thread(() -> {
@@ -1062,10 +1068,23 @@ final class BaseTxMonitorServiceTests {
 
     @Override
     public void close() throws InterruptedException {
+      final int keptHolds = releaseHolds(lock);
       thread.interrupt();
       thread.join(2_000);
       assertFalse(thread.isAlive(), "the parked waiter must terminate");
+      assertEquals(0, keptHolds, "a call on the test thread kept a hold on the lock");
     }
+  }
+
+  /// Releases every hold the calling thread has on `lock` and answers how many it had. A
+  /// hold the test thread kept leaves a signalled thread unable to retake the lock, which no
+  /// interrupt ends, so the caller releases it before waiting on that thread and then fails.
+  static int releaseHolds(final ReentrantLock lock) {
+    final int holds = lock.getHoldCount();
+    for (int i = 0; i < holds; ++i) {
+      lock.unlock();
+    }
+    return holds;
   }
 
   // --------------------------------------------------- expiration horizon --

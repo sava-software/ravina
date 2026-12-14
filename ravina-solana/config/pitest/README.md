@@ -140,9 +140,13 @@ the prior run's population exactly.
   that keeps the loop from calling it has no finite completion. `EQUAL_ELSE` on the `pendingTransactions.isEmpty()`
   guard skips the batch on every pass, and `VoidMethodCallMutator` removes
   the `processTransactions` call itself (the same key's removal of the work
-  lock's unlock, which also timed out until 2026-10-30, is now killed by
-  `theRunLoopReleasesTheWorkLock`, and its removal of the failed-pass log
-  survives under the key's existing `# log-removal` row; see that family).
+  lock's unlock is not a member: the tests that assert the lock free after the
+  loop kill it, `theRunLoopReleasesTheWorkLock` among them, in whichever order
+  PIT runs them, because since 2026-12-13 the floor probe `parkedOnFloor` no
+  longer blocks on a lock the ended loop still holds, which had timed the
+  mutant out whenever `aWakeDuringAPassIsNotLostToTheFloor` ran first; and its
+  removal of the failed-pass log survives under the key's existing
+  `# log-removal` row; see that family).
   The `EQUAL_IF` member predates the
   2026-09-24 inversion of that guard, when it was the mutant that read the
   queue as empty; it now forces an empty batch through, which
