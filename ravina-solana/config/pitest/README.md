@@ -144,9 +144,9 @@ the prior run's population exactly.
   loop kill it, `theRunLoopReleasesTheWorkLock` among them, in whichever order
   PIT runs them, because since 2026-12-13 the floor probe `parkedOnFloor` no
   longer blocks on a lock the ended loop still holds, which had timed the
-  mutant out whenever `aWakeDuringAPassIsNotLostToTheFloor` ran first; and its
-  removal of the failed-pass log survives under the key's existing
-  `# log-removal` row; see that family).
+  mutant out when `aWakeDuringAPassIsNotLostToTheFloor` ran first and its
+  probe asked for that lock; and its removal of the failed-pass log survives
+  under the key's existing `# log-removal` row; see that family).
   The `EQUAL_IF` member predates the
   2026-09-24 inversion of that guard, when it was the mutant that read the
   queue as empty; it now forces an empty batch through, which
